@@ -841,8 +841,8 @@
     },
     {
       "target": "src/history/search.ts",
-      "mode": "verbatim",
-      "targetSha256": "709e050b8731d937cda3f90a0d9456af22a16b3e900d66a160533e736310b517",
+      "mode": "adapted",
+      "targetSha256": "b3970368e2b5bb3935fa9d9aa84821d8ae70d58fd1d7c3733f2648362f8bb196",
       "origins": [
         {
           "repository": "AureliusWu/Healing",

@@ -12,6 +12,9 @@ export function historySpeakers(entries: readonly ReplayEntry[]): string[] {
 /** Preserve order, repeated visits and original record identities for voice replay. */
 export function filterHistory<T extends ReplayEntry>(entries: readonly T[], query = '', speaker = ''): T[] {
   const terms = normalizeHistoryText(query).split(' ').filter(Boolean);
+  if (!terms.length) {
+    return speaker ? entries.filter(entry => (entry.speaker || '旁白') === speaker) : [...entries];
+  }
   return entries.filter(entry => {
     const who = entry.speaker || '旁白';
     if (speaker && who !== speaker) return false;

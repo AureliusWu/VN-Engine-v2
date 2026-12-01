@@ -109,6 +109,13 @@ test('history search preserves repeated records and only searches supplied read 
   assert.deepEqual(filterHistory(entries, 'abc 学校'), [a, a]);
   assert.equal(filterHistory(entries, '学校', '甲')[0], a);
   assert.deepEqual(filterHistory(entries, '未来剧情'), []);
+  const unfiltered = filterHistory(entries, '　');
+  assert.deepEqual(unfiltered, entries);
+  assert.notEqual(unfiltered, entries);
+  assert.equal(unfiltered[2], a);
+  assert.deepEqual(filterHistory(entries, '', '甲'), [a, a]);
+  const narrator = { text: '空' };
+  assert.deepEqual(filterHistory([a, narrator], ' ', '旁白'), [narrator]);
 });
 
 test('hidden UI, background tabs and panels gate all automatic reading', () => {
