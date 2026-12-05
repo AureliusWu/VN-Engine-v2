@@ -14,6 +14,7 @@
 - 自研宿主更改运行 `tests/runtime-browser.mjs`；打包器必须用生成产物做子目录部署和断网重开。自研 Rain 适配修改后执行 `tools/compare-rain-runtime.mjs` 的原作 16 路线对照。
 
 - 作者工具修改运行 `tests/editor.test.mjs` 与 `npm run test:editor`，验证工程格式、撤销、断链、目录资源和真实预览；编辑器工程与运行数据分别导出。
+- 便携宿主构建使用 `global.json` 指定的 .NET SDK，并以 `hosts/windows/packages.win-x64.lock.json` 锁定 NuGet 依赖。更新 SDK 或 NuGet 依赖时按 `docs/WINDOWS.md` 重新生成，再使用锁定模式验证。
 - Windows 宿主修改必须通过 `.github/workflows/windows.yml` 的编译、原生 WebView2 与进程重启检查；系统对话框人工操作和 CI 预设路径分别记录。不得用 Linux 编译或浏览器代替原生执行成功的证据。
 
 跨仓制作工作流另读 [VN 工作流 R1](docs/production/VN-WORKFLOW-R1.md) 与 `.vn/workflow.json`。复用方法按本作语义适配；清单检查 PASS 不授予运行、内容或发布 PASS。

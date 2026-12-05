@@ -25,7 +25,7 @@ VNEngine.exe --game "C:\MyGame"
 
 ## 构建
 
-需要 Windows、Node.js 22+ 与 .NET 10 SDK。WebView2 SDK 固定在项目文件中，实际 WebView2 Runtime 由系统提供。
+需要 Windows、Node.js 22+ 与 [`global.json`](../global.json) 指定的 .NET 10 SDK。便携包还原使用 NuGet 锁文件。实际 WebView2 Runtime 由系统提供。
 
 ```powershell
 npm ci
@@ -35,8 +35,14 @@ node tools/package-game.mjs examples/runtime/campus.json build/windows/demo-game
 dotnet publish hosts/windows/VNEngine.Windows.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o build/windows/app
 Copy-Item build/windows/site build/windows/app/site -Recurse
 Copy-Item build/windows/demo-game build/windows/app/demo-game -Recurse
+node tools/creative-example.mjs test-results/creative-cli --cli --no-preview
+node tools/iteration-example.mjs test-results/iteration-cli --cli --no-preview
+Copy-Item test-results/creative-cli/game build/windows/site/creative-game -Recurse
+Copy-Item test-results/iteration-cli/latest-game build/windows/site/iteration-game -Recurse
 ./tools/test-windows.ps1 -Executable build/windows/app/VNEngine.exe -Site build/windows/app/site -Game build/windows/app/demo-game
 ```
+
+更新 .NET SDK 或 NuGet 依赖后，从仓库根目录运行 `dotnet restore hosts/windows/VNEngine.Windows.csproj -r win-x64 -p:SelfContained=true -p:PublishSingleFile=true -p:RestoreLockedMode=false --force-evaluate --use-lock-file` 重新生成锁文件，再执行上方构建和原生检查。
 
 输出是 EXE 与本地内容组成的便携目录。SDK、依赖、生成代码、构建 EXE 和浏览器配置不入源码仓库；CI 保留 ZIP 与验证证据。
 

@@ -21,7 +21,7 @@ jobs:
           cache: npm
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '10.0.x'
+          global-json-file: global.json
       - run: npm ci
       - run: npm run build
       - run: npx playwright install chromium

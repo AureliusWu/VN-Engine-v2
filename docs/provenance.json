@@ -460,7 +460,7 @@
       "target": "hosts/windows/VNEngine.Windows.csproj",
       "mode": "new",
       "origins": [],
-      "targetSha256": "7339f216bf187da73b74cf4020402f8ea39dbb134952748dc0adb3d2d3f50375"
+      "targetSha256": "9e0284623157fefda16e80384b778787ec6b32594edc7a2f20bc7d8dff8ec502"
     },
     {
       "target": "licenses/Healing-LICENSE.txt",

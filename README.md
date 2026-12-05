@@ -37,6 +37,8 @@ npm run build:game -- examples/runtime/rain.json build/my-game
 python -m http.server 8000 --directory build/my-game
 ```
 
+引擎构建、测试和浏览器检查见 [Engine checks](.github/workflows/check.yml)。Windows 便携包依赖与命令见 [Windows 宿主构建](docs/WINDOWS.md)。
+
 ## AI / 维护者入口
 
 修改前先读 [AGENTS.md](AGENTS.md)。
