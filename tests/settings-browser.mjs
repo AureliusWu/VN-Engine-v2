@@ -26,9 +26,19 @@ try {
     const s = settingsGame.session.getView().settings; return [s.masterVolume, s.bgmVolume, s.ambienceVolume, s.seVolume, s.videoVolume, s.voiceVolume, s.music, s.ambience];
   }), [1, .4, .4, .4, .4, .65, false, false]);
   await host.locator('[data-control=settings]').click();
+  async function checkReading(label, expected) {
+    const slider = host.getByRole('slider', { name: label, exact: true });
+    assert.equal(await slider.getAttribute('aria-valuetext'), expected);
+    assert.equal(await slider.locator('..').locator('.vn-setting-value').innerText(), expected);
+  }
+  await checkReading('背景音乐音量', '40%');
+  await checkReading('文字间隔', '0 毫秒');
+  await host.getByRole('slider', { name: '自动阅读间隔' }).press('Home');
+  await checkReading('自动阅读间隔', '200 毫秒');
   for (const [label, value] of [['总音量', '.5'], ['背景音乐音量', '.2'], ['环境音量', '.3'], ['音效音量', '.7'], ['语音音量', '.8'], ['视频音量', '.6']]) {
     await host.getByLabel(label, { exact: true }).evaluate((node, value) => { node.value = value; node.dispatchEvent(new Event('input', { bubbles: true })); }, value);
   }
+  await checkReading('音效音量', '70%');
   await host.getByLabel('环境音播放', { exact: true }).check();
   await host.getByRole('button', { name: '关闭', exact: true }).click();
   assert.equal(await host.locator('.vn-video').evaluate(node => node.volume), .3);
@@ -40,6 +50,7 @@ try {
   assert.equal(await host.locator('.vn-video').evaluate(node => node.volume), 0);
   await host.locator('[data-control=settings]').click();
   const font = host.getByLabel('阅读字号', { exact: true }); await font.focus(); await page.keyboard.press('End');
+  await checkReading('阅读字号', '160%');
   await host.getByLabel('高对比模式', { exact: true }).check();
   assert.equal(await host.evaluate(node => node.dataset.contrast), 'high');
   assert.equal(await host.locator(':scope > .vn-stage').evaluate(node => node.inert), true);
@@ -70,5 +81,8 @@ try {
   }
   const out = process.env.VN_ENGINE_TEST_OUTPUT ?? 'test-results'; await mkdir(out, { recursive: true });
   await host.locator('[data-control=settings]').click(); await font.scrollIntoViewIfNeeded(); await page.screenshot({ path: out + '/settings-accessibility-mobile.png' });
+  await checkReading('阅读字号', '160%');
+  await checkReading('总音量', '0%');
+  assert.ok(await host.locator('.vn-panel').evaluate(node => node.scrollWidth <= node.clientWidth));
   assert.deepEqual(errors, []); console.log('PASS Legacy sound settings migrate; independent channels, readable scale and contrast persist; modal focus traps exclude hidden controls');
 } finally { await browser?.close(); await new Promise(resolve => server.close(resolve)); }
