@@ -650,7 +650,20 @@ export class DOMRenderer {
     for (const [key, label, min, max, step] of [['textDelayMs', '文字间隔', 0, 100, 1], ['autoDelayMs', '自动阅读间隔', 200, 5000, 100], ['fontScale', '阅读字号', 1, 1.6, .1], ['opacity', '阅读区透明度', .25, 1, .05],
       ['masterVolume', '总音量', 0, 1, .05], ['bgmVolume', '背景音乐音量', 0, 1, .05], ['ambienceVolume', '环境音量', 0, 1, .05], ['seVolume', '音效音量', 0, 1, .05], ['voiceVolume', '语音音量', 0, 1, .05], ['videoVolume', '视频音量', 0, 1, .05]] as const) {
       const row = this.el('label', undefined, 'vn-setting'), input = this.el('input'); input.type = 'range'; input.min = String(min); input.max = String(max); input.step = String(step); input.value = String(snapshot.settings[key]); input.setAttribute('aria-label', label);
-      input.addEventListener('input', () => configure({ [key]: Number(input.value) })); row.append(this.el('span', label), input); panel.append(row);
+      row.classList.add('vn-setting-range');
+      const reading = this.el('span', undefined, 'vn-setting-value');
+      reading.setAttribute('aria-hidden', 'true');
+      const showValue = (value: number) => {
+        const text = key === 'textDelayMs' || key === 'autoDelayMs' ? `${value} 毫秒` : `${Math.round(value * 100)}%`;
+        reading.textContent = text;
+        input.setAttribute('aria-valuetext', text);
+      };
+      showValue(snapshot.settings[key]);
+      input.addEventListener('input', () => {
+        configure({ [key]: input.valueAsNumber });
+        showValue(this.session.getView().settings[key]);
+      });
+      row.append(this.el('span', label), input, reading); panel.append(row);
     }
     for (const [key, label] of [['music', '背景音乐'], ['ambience', '环境音播放'], ['voiceEnabled', '语音播放'], ['soundEffects', '动作音效'], ['reducedMotion', '减少动态效果'], ['highContrast', '高对比模式']] as const) {
       const row = this.el('label', undefined, 'vn-setting'), input = this.el('input'); input.type = 'checkbox'; input.checked = snapshot.settings[key]; input.addEventListener('change', () => configure({ [key]: input.checked })); row.append(this.el('span', label), input); panel.append(row);

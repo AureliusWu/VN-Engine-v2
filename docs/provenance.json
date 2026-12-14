@@ -1023,13 +1023,13 @@
       "target": "src/render/dom-style.ts",
       "mode": "new",
       "origins": [],
-      "targetSha256": "7e2b296554b82a3f91cec3fe8ea7152651c5dc5998271f91eb7f680c60f156ed"
+      "targetSha256": "88e853cc58faa2f9da67a5aff4e6b75a7c3ca98013c8f262616f8bafe765f685"
     },
     {
       "target": "src/render/dom.ts",
       "mode": "new",
       "origins": [],
-      "targetSha256": "4aea23a8f09e8387eea9fdfe91f0893d219ec19864172a5cd26ca6ecb347f705"
+      "targetSha256": "90c581a1827db4a9522cc888fce202c5df90934926b05db0929c2e2e3e6bd868"
     },
     {
       "target": "src/render/evidence.ts",
