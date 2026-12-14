@@ -69,6 +69,25 @@ class WorkflowTests(unittest.TestCase):
         self.assertTrue(any("No source" in e for e in result["errors"]))
         self.assertTrue(any("npm script" in e for e in result["errors"]))
 
+    def test_each_pattern_needs_a_file_even_if_other_sources_are_valid(self):
+        root, profile = self.repo()
+        (root / "chapters").mkdir()
+        (root / "chapters" / "draft").mkdir()
+        profile["sources"] = ["story.json", "chapters/*"]
+        self.write_profile(root, profile)
+        report = audit.audit_repo(root)
+        self.assertEqual(report["status"], "FAIL")
+        self.assertIn("No source files: chapters/*", report["errors"])
+        self.assertEqual([source["path"] for source in report["sources"]], ["story.json"])
+
+    def test_overlapping_patterns_share_one_hash_without_hiding_valid_matches(self):
+        root, profile = self.repo()
+        profile["sources"] = ["story.json", "story*.json"]
+        self.write_profile(root, profile)
+        report = audit.audit_repo(root)
+        self.assertEqual(report["status"], "PASS")
+        self.assertEqual(report["sources"], [{"path": "story.json", "sha256": audit.sha256(root / "story.json")}])
+
     def test_corrupt_profile_does_not_hide_other_repos(self):
         first, _ = self.repo("RESET")
         second, _ = self.repo("Circuit")
