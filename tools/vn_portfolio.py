@@ -118,20 +118,21 @@ def audit_repo(root: Path):
         for name in profile["requiredPaths"]:
             if not repo_path(root, name).exists():
                 result["errors"].append(f"Missing required path: {name}")
-        source_files = set()
+        source_files = {}
         for pattern in profile["sources"]:
             # Validate the lexical pattern before globbing; validate every result too.
             repo_path(root, pattern)
-            matches = sorted(root.glob(pattern))
-            if not matches:
-                result["errors"].append(f"No source files: {pattern}")
-            for match in matches:
+            matched_file = False
+            for match in root.glob(pattern):
                 name = match.relative_to(root).as_posix()
                 actual = repo_path(root, name)
                 if actual.is_file():
-                    source_files.add(name)
-        for name in sorted(source_files):
-            result["sources"].append({"path": name, "sha256": sha256(repo_path(root, name))})
+                    matched_file = True
+                    source_files[name] = actual
+            if not matched_file:
+                result["errors"].append(f"No source files: {pattern}")
+        for name, actual in sorted(source_files.items()):
+            result["sources"].append({"path": name, "sha256": sha256(actual)})
         if not source_files:
             result["errors"].append("No authored source files were inspected")
         ids = set()
